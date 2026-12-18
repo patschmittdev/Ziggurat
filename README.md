@@ -1,6 +1,10 @@
 # Ziggurat
 
-Ziggurat is a local TypeScript reference implementation of a write gate for AI memory. A model can propose what an AI system should remember, with exact citations to stored evidence. Nothing becomes durable context, which Ziggurat calls Gold, until a key listed in `config/trust.yaml` signs a detached Ed25519 receipt for that exact page. Ziggurat assumes the operator keeps that key outside model-accessible processes; it does not enforce where the key lives. The Ziggurat runtime (CLI, MCP server and `src/`) has no signing, approval, apply or promotion command. The repository also contains a standalone reference signer in `examples/external-signer/`, meant to run outside the vault under the key holder's control. Tests sign only with disposable keys they generate. `ingest` is the only writer of evidence (Bronze), and `refine` writes only proposals (Silver).
+Ziggurat is a local TypeScript reference implementation of a write gate for AI memory.
+
+A model can propose what an AI system should remember, with exact citations to stored evidence. `ingest` is the only writer of evidence (Bronze), and `refine` writes only proposals (Silver). Nothing becomes durable context, which Ziggurat calls Gold, until a key listed in `config/trust.yaml` signs a detached Ed25519 receipt for that exact page.
+
+The Ziggurat runtime (CLI, MCP server and `src/`) has no signing, approval, apply or promotion command. Ziggurat assumes the operator keeps the signing key outside model-accessible processes; it does not enforce where the key lives. The repository also contains a standalone reference signer in `examples/external-signer/`, meant to run outside the vault under the key holder's control. Tests sign only with disposable keys they generate.
 
 Documentation: [patschmittdev.github.io/Ziggurat](https://patschmittdev.github.io/Ziggurat/).
 
