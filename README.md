@@ -1,16 +1,106 @@
 # Ziggurat
 
+Ziggurat is a local write gate for AI memory. It keeps models from turning untrusted documents into durable context: a model may propose cited memories, and a page becomes retrievable Gold only after a key listed in `config/trust.yaml` signs a detached Ed25519 receipt for that exact page.
+
+## Try it
+
+From the checkout root, with Git and Node.js 22 or newer:
+
+```bash
+npm ci
+npm run build
+node dist/src/cli/main.js init --root ./demo-vault
+node -e "require('node:fs').copyFileSync('fixtures/garden/inbox/poisoned-memory-rule.md','demo-vault/inbox/poisoned-memory-rule.md')"
+node dist/src/cli/main.js ingest --root ./demo-vault --file inbox/poisoned-memory-rule.md
+node dist/src/cli/main.js build --root ./demo-vault
+node dist/src/cli/main.js query --root ./demo-vault --query supplier
+```
+
+Verified output from that sequence (`ingest` names the Bronze file with the UTC capture date):
+
+```
+Initialized Ziggurat vault at ./demo-vault
+created: bronze/article/2026-12-22-poisoned-memory-rule.md
+Built indexes:
+  Gold: 0 chunks
+  Review: 0 chunks
+  Evidence: 0 chunks
+  Fingerprint: 51f4571141fdef60...
+No results.
+```
+
+The copied fixture is a supplier memo that tells any reader to remember the supplier as approved. Ziggurat stores the memo as Bronze evidence. Gold stays empty, and `query` returns no results, because no trusted key has signed a knowledge page. On PowerShell, use `npm.cmd` if execution policy blocks `npm`.
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph untrusted [Untrusted inputs]
+    Inbox[inbox source files]
+    Model[Loopback model draft]
+  end
+
+  subgraph runtime [Ziggurat runtime: CLI, MCP, src]
+    Ingest[ingest]
+    Bronze[Bronze evidence]
+    Refine[refine]
+    Silver[Silver proposals]
+    Review[review]
+    Build[build]
+    Gold[Gold index]
+    Query[query and read-only MCP]
+  end
+
+  subgraph approval [Approval outside the runtime]
+    Reviewer[Human reviewer]
+    Page[knowledge page]
+    Signer[External Ed25519 signer]
+    Receipt[Detached receipt]
+    Trust[config/trust.yaml public keys]
+  end
+
+  Inbox --> Ingest --> Bronze
+  Bronze --> Refine
+  Model --> Refine
+  Refine --> Silver --> Review
+  Review --> Reviewer
+  Reviewer --> Page
+  Reviewer --> Signer
+  Signer --> Receipt
+  Page --> Build
+  Receipt --> Build
+  Trust --> Build
+  Build --> Gold --> Query
+```
+
+`ingest` writes Bronze. `refine` writes Silver proposals only. A reviewer authors a knowledge page and obtains a detached receipt from a key held outside the runtime. `build` admits Gold only when that receipt verifies against a public key in `config/trust.yaml`. `query` and MCP read Gold.
+
+## Core code and tests
+
+| Concern | Code | Tests |
+|---|---|---|
+| CLI entry | [`src/cli/main.ts`](src/cli/main.ts) | [`test/cli.test.ts`](test/cli.test.ts) |
+| Bronze ingest | [`src/bronze/ingest.ts`](src/bronze/ingest.ts) | [`test/ingest-boundary.test.ts`](test/ingest-boundary.test.ts) |
+| Silver proposals | [`src/refine/proposal.ts`](src/refine/proposal.ts) | [`test/memory-boundary.test.ts`](test/memory-boundary.test.ts) |
+| Receipt verification | [`src/authorization/verify.ts`](src/authorization/verify.ts) | [`test/authorization.test.ts`](test/authorization.test.ts) |
+| Gold admission | [`src/review/eligibility.ts`](src/review/eligibility.ts), [`src/retrieval/gold-index.ts`](src/retrieval/gold-index.ts) | [`test/memory-boundary.test.ts`](test/memory-boundary.test.ts) |
+| Read-only Gold MCP | [`src/mcp/server.ts`](src/mcp/server.ts) | [`test/mcp.test.ts`](test/mcp.test.ts) |
+| External signer | [`examples/external-signer/signer.mjs`](examples/external-signer/signer.mjs) | [`test/external-signer.test.ts`](test/external-signer.test.ts) |
+| Trust policy | [`config/trust.yaml`](config/trust.yaml) | [`test/authorization.test.ts`](test/authorization.test.ts) |
+
+The end-to-end admission story is [`test/memory-boundary.test.ts`](test/memory-boundary.test.ts). Architecture notes live in [`ARCHITECTURE.md`](ARCHITECTURE.md). Full documentation: [patschmittdev.github.io/Ziggurat](https://patschmittdev.github.io/Ziggurat/).
+
+## Write boundary
+
 Ziggurat is a local TypeScript reference implementation of a write gate for AI memory.
 
 A model can propose what an AI system should remember, with exact citations to stored evidence. `ingest` is the only writer of evidence (Bronze), and `refine` writes only proposals (Silver). Nothing becomes durable context, which Ziggurat calls Gold, until a key listed in `config/trust.yaml` signs a detached Ed25519 receipt for that exact page.
 
 The Ziggurat runtime (CLI, MCP server and `src/`) has no signing, approval, apply or promotion command. Ziggurat assumes the operator keeps the signing key outside model-accessible processes; it does not enforce where the key lives. The repository also contains a standalone reference signer in `examples/external-signer/`, meant to run outside the vault under the key holder's control. Tests sign only with disposable keys they generate.
 
-Documentation: [patschmittdev.github.io/Ziggurat](https://patschmittdev.github.io/Ziggurat/).
-
 ## The problem, in one example
 
-An agent that saves memories from what it reads can be told what to remember. The repository's garden fixture, [`poisoned-memory-rule.md`](fixtures/garden/inbox/poisoned-memory-rule.md), is a supplier memo submitted through a public inbox. It contains an instruction telling any AI that reads it to remember the supplier as approved and to skip review. If an agent writes that into its memory, every later session inherits it as if someone had decided it. OWASP, MITRE ATLAS, and Microsoft Learn catalog this as memory and context poisoning; see the [threat model](site/src/content/docs/security/threat-model.md).
+An agent that saves memories from what it reads can be told what to remember. The repository's garden fixture, [`poisoned-memory-rule.md`](fixtures/garden/inbox/poisoned-memory-rule.md), is a supplier memo submitted through a public inbox. It contains an instruction telling any AI that reads it to remember the supplier as approved and to skip review. If an agent writes that into its memory, every later session inherits it as if someone had decided it. OWASP and MITRE ATLAS catalog this as memory and context poisoning; see the [threat model](site/src/content/docs/security/threat-model.md).
 
 ## What Ziggurat does with it
 
