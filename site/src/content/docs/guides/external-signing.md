@@ -4,7 +4,8 @@ description: Use the standalone reference signer to authorize one synthetic page
 ---
 
 A trusted key's signature controls admission. A receipt proves exact canonical
-content authorization, not human identity, attention, truth or semantic support.
+content authorization. See [guarantees](../security/guarantees.md) for what a
+signature proves.
 The Ziggurat runtime (CLI, MCP server and src/) has no signing, approval, apply or
 promotion command. The repository also contains a standalone reference signer in
 examples/external-signer/, meant to run outside the vault under the key holder's

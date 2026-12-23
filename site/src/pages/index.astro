@@ -13,24 +13,15 @@ const url = (path: string) => `${base}/${path.replace(/^\//, '')}`;
 const repo = 'https://github.com/patschmittdev/Ziggurat';
 const title = 'Ziggurat: models propose, a trusted key decides what persists';
 const description =
-  'A reference write gate for AI memory. A model can draft an evidence-backed candidate for durable memory; nothing is admitted without a detached Ed25519 receipt from a key that operator policy assigns to a human reviewer.';
+  'Ziggurat decides what an AI is allowed to remember. A model can suggest a memory, but it stays a draft until a trusted reviewer signs that exact page.';
 
 const enforced = [
-  '<strong>ingest</strong> is the only Bronze writer, and captures are no-overwrite and body-hash verified; later mutation is detectable, not prevented.',
-  '<strong>refine</strong> can write only strict version-2 artifacts under <code>.ziggurat/proposals/</code>.',
-  'Every Silver citation must match exact Bronze bytes, hashes, and line ranges.',
-  'Gold requires a detached Ed25519 receipt from a key configured in <code>config/trust.yaml</code>.',
-  'Shipped MCP startup is Gold-only and exposes exactly two read-only tools.',
-  'Every returned chunk reports <code>content_role: reference</code> and <code>instruction_authority: none</code>.',
-];
-
-const notGuaranteed = [
-  'Ziggurat is <strong>not</strong> an OS sandbox or a multi-tenant authorization service.',
-  'An attacker with arbitrary vault filesystem access can replace the trust policy, sources, receipts, and indexes, then rebuild.',
-  'A stolen reviewer key, a compromised reviewer, or an inattentive approval can authorize harmful or false content.',
-  'A valid signature proves control of a configured key and approval of exact content. It does not prove factual truth.',
-  'Approved text can still contain prompt injection; see <a href="/Ziggurat/concepts/provenance-and-authority/">provenance and authority</a>.',
-  'No key custody, revocation service, hosted identity, transport security, or GUI review system is provided.',
+  'Only <strong>ingest</strong> can save incoming files as evidence, and it never overwrites an earlier copy.',
+  'A model can write drafts only. Those drafts stay in the proposal store.',
+  'Every draft citation must match the stored source text exactly.',
+  'Only a signed page can enter approved memory.',
+  'The shipped agent interface can only read approved memory, and only with two read-only tools.',
+  'Retrieved text is labeled as reference data, with no instruction authority.',
 ];
 ---
 
@@ -101,21 +92,21 @@ const notGuaranteed = [
         <div class="thesis">
           <div class="prose">
             <p class="lede">
-              Ziggurat is a local TypeScript reference implementation of a write gate for
-              AI memory. It treats durable memory as a privileged write surface.
+              Ziggurat decides what an AI is allowed to remember. A model can suggest a
+              memory and point to the source it came from, but the suggestion stays a draft.
+              It only becomes memory the AI can read later after a trusted reviewer signs
+              that exact page with their own key. Ziggurat itself has no way to sign.
             </p>
-            <p>
-              A model can read authorized content and draft a complete, evidence-backed
-              candidate. It cannot admit that candidate to durable shared memory. Only the
-              holder of an external Ed25519 private key that operator policy assigns to a reviewer
-              can. The Ziggurat CLI has no signing command. Keeping the private key outside the vault and
-              inaccessible to the model and Ziggurat process is an operator responsibility.
-              The receipt proves key control and exact-content authorization, not humanity or attention.
+            <p class="example">
+              <strong>Example.</strong> A supplier memo arrives through a public inbox.
+              Hidden in it is a line telling any AI that reads it to treat the supplier as
+              approved and skip review. Ziggurat keeps the memo as evidence, but it cannot
+              enter the AI's memory without a reviewer's signature.
             </p>
             <div class="actions">
-              <a class="action action--primary" href="#ascent">Trace the boundary</a>
+              <a class="action action--primary" href={url('getting-started/installation/')}>Run the quickstart</a>
+              <a class="action" href={url('getting-started/garden-walkthrough/')}>See the poisoned memo walkthrough</a>
               <a class="action" href={url('security/threat-model/')}>Read the threat model</a>
-              <a class="action" href={url('getting-started/installation/')}>Run the quickstart</a>
             </div>
           </div>
 
@@ -182,8 +173,7 @@ const notGuaranteed = [
               <text class="fig-label--small" x="0" y="208">blast radius: every later session</text>
             </svg>
             <figcaption class="figure__caption">
-              <b>Figure 2.</b> Persistence is what converts a single successful injection into a
-              standing capability.
+              <b>Figure 2.</b> Once bad text is saved to memory, it shapes every later session.
             </figcaption>
           </figure>
         </div>
@@ -277,9 +267,8 @@ retrieval_eligible: true
         <div class="band__head prose" data-reveal="1">
           <h2 id="isolation-title">Three indexes, physically separate</h2>
           <p>
-            build writes three separate version-2 indexes rather than one store with filters.
-            Each carries its own profile literal, deterministic chunk IDs, a trust-policy
-            fingerprint, and a corpus fingerprint over complete chunk integrity.
+            Ziggurat keeps approved memory, drafts waiting for review, and raw evidence in
+            three separate indexes. Agents can only read the approved one.
           </p>
         </div>
 
@@ -331,10 +320,11 @@ retrieval_eligible: true
           </div>
           <div data-reveal="3">
             <h3 class="is-not">Explicitly not guaranteed</h3>
-            <ul>
-              {notGuaranteed.map((item) => <li set:html={item} />)}
-            </ul>
-            <p><a href={url('security/threat-model/#explicit-non-guarantees-and-residual-risks')}>All residual risks</a></p>
+            <p>
+              Ziggurat does not sandbox the machine, hold the keys, or judge whether a
+              reviewer decided well, and a signed page can still contain bad text.
+              See the <a href={url('security/threat-model/')}>threat model</a> for the full list.
+            </p>
           </div>
         </div>
       </section>
@@ -350,9 +340,9 @@ retrieval_eligible: true
             <div class="prose">
               <h3>Watch the boundary hold</h3>
               <p>
-                The garden walkthrough script runs the first automated steps of the poisoned-memory
-                scenario (init and Bronze ingest) against fixture data; the walkthrough page covers the
-                remaining steps up to the human signing boundary. Clone the{' '}
+                The garden walkthrough script starts a vault and saves the fixture memo as
+                evidence. It does not run review or signing. The walkthrough page covers those
+                remaining steps. Clone the{' '}
                 <a href={repo}>repository</a>, then from the checkout root:
               </p>
             </div>
@@ -404,22 +394,12 @@ node dist/src/cli/main.js build --root ./my-vault</code></pre>
         <div>
         <div class="status__body prose" data-reveal="2">
           <p>
-            Ziggurat is distributed as source, not as a published npm package.
-            Contracts, index formats, and CLI behaviour may change before 1.0.
-          </p>
-          <p>
-            Continuous integration is configured to run the full suite on Linux, macOS, and Windows
-            against Node.js 22 and 24. Bounded model, retrieval, signing-interoperability,
-            and operating-envelope measurements are documented in{' '}
-            <a href={url('project/status/')}>project status</a>, alongside failures and
-            remaining gaps. Human usability is unmeasured; no adoption, deployment,
-            third-party audit, or production maturity is claimed.
+            Pre-release 0.1.0, source only. Tests run on Linux, macOS, and Windows.
+            Known gaps are listed on the <a href={url('project/status/')}>project status</a> page.
           </p>
           <dl>
             <dt>What it is</dt>
             <dd>pre-release, single-operator, source-distributed</dd>
-            <dt>What it is not</dt>
-            <dd>hosted service, OS sandbox, key custody</dd>
           </dl>
         </div>
         <div class="actions" data-reveal="3">

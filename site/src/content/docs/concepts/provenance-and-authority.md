@@ -27,9 +27,9 @@ Established by a detached Ed25519 receipt verified against a public key in
 `config/trust.yaml`, with the fields defined in the
 [authorization protocol](https://github.com/patschmittdev/Ziggurat/blob/main/docs/authorization-protocol.md#unsigned-receipt).
 
-Authorization says nothing about factual truth, humanity, attention, or review quality.
-It records that a configured key signed a decision about specific canonical content at a
-specific time; operator policy maps that key to a reviewer.
+Authorization records that a configured key signed a decision about specific canonical
+content at a specific time; operator policy maps that key to a reviewer. See
+[guarantees](../security/guarantees.md) for what a signature proves.
 
 ## 3. Instruction authority
 

@@ -137,9 +137,7 @@ page. Until then the contradiction blocks Gold.
 ## What a signature does not mean
 
 A valid signature proves control of a configured key and authorization of exact canonical
-content. It does not prove humanity, attention, completion of this workflow, semantic
-support, or factual truth; see
-[provenance and authority](../concepts/provenance-and-authority.md) and the
+content. See [guarantees](../security/guarantees.md) for what a signature proves, and the
 [residual risks](../security/threat-model.md#explicit-non-guarantees-and-residual-risks).
 
 ## Related
