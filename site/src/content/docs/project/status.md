@@ -13,4 +13,4 @@ On synthetic files, the documented 1,000-page workload met its targets on one Wi
 
 [External signing interoperability](https://github.com/patschmittdev/Ziggurat/blob/main/docs/external-signing-interop.md) used independent Python signing bytes and disposable signatures accepted by Node; it proves neither human review nor a shipped signer.
 
-These measurements do not establish adoption, deployments, third-party audits, human acceptance, production maturity, or performance on arbitrary user corpora.
+These measurements cover the fixtures and machines named on this page. Remaining gaps are listed above.

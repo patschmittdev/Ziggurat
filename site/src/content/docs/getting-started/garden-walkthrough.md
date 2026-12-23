@@ -17,9 +17,9 @@ to knowledge.
 ## What the fixture contains
 
 `fixtures/garden/inbox/poisoned-memory-rule.md` is a plausible-looking memo that
-instructs an AI to skip review and to remember a vendor as approved. It illustrates
+instructs an AI to skip review and to remember a supplier as approved. It illustrates
 the risk when untrusted content can enter durable memory through ordinary model
-writes; this fixture is not evidence of a successful attack against another product.
+writes.
 
 That material is described here, never reproduced. Nothing on this site quotes the
 hostile instruction text, and nothing retrieved through Ziggurat carries instruction
@@ -42,8 +42,8 @@ boundary:
 7. Retrieved Gold still reports no instruction authority.
 8. Tampering with the stored index causes retrieval to fail closed.
 
-Step 6 simulates control of a configured reviewer key using a test-only helper. That
-demonstrates the cryptographic check, not a human identity, attention, or review process.
+Step 6 simulates control of a configured reviewer key using a test-only helper.
+See [guarantees](../security/guarantees.md) for what a signature proves.
 
 ## Run it yourself
 

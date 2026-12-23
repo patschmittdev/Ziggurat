@@ -44,9 +44,7 @@ A valid signature proves two things and no more:
 2. The signed decision was about *this exact content*, because the page digest is inside the
    signed payload.
 
-It does not prove that the signer was human, attended to the page, followed the recommended
-review workflow, or judged semantic support correctly. It also does not prove the content
-is true, safe, complete, or well-judged. See
+See [guarantees](../security/guarantees.md) for what a signature proves, and
 [Provenance, authorization, and instruction authority](./provenance-and-authority.md).
 
 ## Where the key lives

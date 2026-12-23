@@ -270,6 +270,10 @@ svg {
   color: var(--zg-ink-2);
 }
 
+.example {
+  color: var(--zg-ink-2);
+}
+
 .prose > * + * {
   margin-block-start: var(--zg-space-s);
 }
@@ -695,6 +699,12 @@ svg {
 .ledger-pair li strong {
   color: var(--zg-ink);
   font-weight: 600;
+}
+
+.ledger-pair p {
+  margin-block-start: var(--zg-space-s);
+  font-size: var(--zg-text--1);
+  color: var(--zg-ink-2);
 }
 
 /* ======================================================================

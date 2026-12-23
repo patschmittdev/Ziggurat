@@ -32,11 +32,10 @@ test('homepage inline prose link boundaries', async ({ page }) => {
   expect(boundaries).toEqual([
     { text: 'All enforced boundaries', before: '', after: '' },
     {
-      text: 'provenance and authority',
-      before: expect.stringMatching(/; see $/),
-      after: '.',
+      text: 'threat model',
+      before: expect.stringMatching(/See the $/),
+      after: expect.stringMatching(/^ for the full list\./),
     },
-    { text: 'All residual risks', before: '', after: '' },
     {
       text: 'repository',
       before: expect.stringMatching(/Clone the $/),
@@ -59,8 +58,8 @@ test('homepage inline prose link boundaries', async ({ page }) => {
     },
     {
       text: 'project status',
-      before: expect.stringMatching(/documented in $/),
-      after: expect.stringMatching(/^, alongside failures and remaining gaps\./),
+      before: expect.stringMatching(/listed on the $/),
+      after: expect.stringMatching(/^ page\./),
     },
   ]);
 });
@@ -80,8 +79,12 @@ for (const route of routes) {
 
     if (route === '/') {
       await expect(page.locator('.thesis .prose')).toContainText(
-        'The Ziggurat CLI has no signing command. Keeping the private key outside the vault and inaccessible to the model and Ziggurat process is an operator responsibility.',
+        'Ziggurat itself has no way to sign.',
       );
+      await expect(page.locator('.thesis .prose')).toContainText(
+        'A supplier memo arrives through a public inbox.',
+      );
+      await expect(page.getByRole('link', { name: 'Run the quickstart', exact: true })).toHaveClass(/action--primary/);
       await expect(page.locator('.admission__external')).toContainText(
         'Keep the private key separate from the model and host.',
       );
